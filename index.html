@@ -71,7 +71,9 @@ tr.ev td{font-weight:600;background:light-dark(#fff6d6,#2a2a1a)}
 details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
 .start details{font-size:14px;color:#cfe0f7}.start details label{display:grid;gap:4px;margin-top:8px}
 .how{margin:0;padding:12px 14px 12px 30px;background:#ffffff12;border-radius:12px;font-size:14px;display:grid;gap:4px}
-.ctrl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;margin-top:12px}
+.stage{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.stage .ctrl{margin-top:auto;padding-top:14px}
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:end;margin-top:12px}
 .joy{position:relative;justify-self:center;width:min(100%,180px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--card) 55%,var(--line));border:2px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .joy .ring{position:absolute;inset:28%;border-radius:50%;border:2px dashed var(--line)}
 .knob{position:absolute;left:50%;top:50%;width:42%;aspect-ratio:1;margin:-21% 0 0 -21%;border-radius:50%;background:#3b5b8c;box-shadow:0 4px 10px #0006,inset 0 2px 0 #ffffff33;pointer-events:none;transition:transform .08s}
@@ -84,7 +86,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
 .card{background:var(--navy);color:#fff;border-radius:16px;padding:22px;text-align:center;display:grid;gap:10px;justify-items:center;max-width:380px;width:100%}
 .card h2{font:800 30px/1.05 "Saira Condensed",sans-serif;margin:0;color:var(--acc)}.card p{margin:0}
 .card .bar{justify-content:center;margin:4px 0 0}.card button.sec{background:#ffffff22;color:#fff;border:0}
-.logbox{margin-top:clamp(90px,18vh,160px);padding-top:16px;border-top:1px solid var(--line)}
+.logbox{margin-top:48px;padding-top:16px;border-top:1px solid var(--line)}
 .ctl{margin-top:24px}.logbox summary{font-size:15px}
 @media(pointer:coarse){.keys{display:none}}
 @media(max-width:600px){.row{font-size:20px}.row .pt{font-size:24px}.board{padding:8px 12px}}
@@ -118,6 +120,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
 </section>
 
 <section id="game" hidden>
+ <div class="stage">
   <div class="board" aria-live="polite">
     <div class="row"><i class="dot" id="d0"></i><span class="nm" id="n0">Awak</span><span class="g" id="g0" title="Set">0</span><span class="pt" id="p0">0</span></div>
     <div class="row"><i class="dot" id="d1"></i><span class="nm" id="n1">Bot</span><span class="g" id="g1" title="Set">0</span><span class="pt" id="p1">0</span></div>
@@ -132,6 +135,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
       <button data-k="d" class="drp">Drop</button>
       <button data-k="j" class="jmp">Lompat</button>
     </div>
+ </div>
   </div>
   <p class="keys">Papan kekunci: A/D atau ←/→ gerak · W/↑ lompat · S/Space pukul · Q drop · E smash · P pause</p>
   <details class="logbox"><summary>Log skor (untuk semak)</summary>
