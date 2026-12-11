@@ -60,6 +60,7 @@ tr.ev td{font-weight:600;background:light-dark(#fff6d6,#2a2a1a)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#ffffff14;padding:4px;border-radius:12px;margin-top:6px}
 .seg button{background:transparent;color:#fff;min-height:44px;padding:8px}.seg button.on{background:#fff;color:#10233f}
 #botp,#onl,#lobby{display:grid;gap:8px}
+.ver{margin:0;text-align:center;font-size:12px;color:#cfe0f7;opacity:.7}
 .or{margin:2px 0;text-align:center;font-size:14px;color:#cfe0f7}
 .join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.join input{font-size:20px;letter-spacing:4px;text-align:center}
 #lobby{text-align:center;background:#ffffff12;border-radius:12px;padding:14px}#lobby p{margin:0}
@@ -122,6 +123,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
     <div class="seg" role="tablist"><button type="button" id="mBot" class="on">Lawan Bot</button><button type="button" id="mOn">Online (2 telefon)</button></div>
     <div id="botp"><button type="submit" class="go">Main</button>
     <p class="vs">Lawan Bot · Level Sederhana</p></div>
+    <p class="ver">Versi 1.4 (mikrofon)</p>
     <div id="onl" hidden>
       <button type="button" class="go" id="mk">Cipta bilik</button>
       <p class="or">atau masuk bilik lawan</p>
@@ -164,6 +166,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
     <div class="scroll"><table><thead><tr><th>#</th><th>Set</th><th>Menang</th><th>Sebab</th><th class="n">Skor</th><th>Servis</th></tr></thead><tbody id="log"><tr><td colspan="6" class="empty">Belum ada rali.</td></tr></tbody></table></div>
   </details>
   <div class="bar ctl"><button id="pause">Pause</button><button id="restart">Mula semula</button><button id="rename">Menu</button><button id="snd">Bunyi: On</button></div>
+  <p class="ver" style="color:inherit;margin-top:10px">Versi 1.4 (mikrofon)</p>
 </section>
 </div>
 <div class="modal" id="msg" hidden><div class="card"><h2 id="mt"></h2><p id="mp"></p><div class="bar" id="mb"></div></div></div>
@@ -418,7 +421,10 @@ $('pause').onclick=()=>{if(NET&&NET.role==='guest'){GI.pc=(GI.pc||0)+1;return}if
 function laugh(i){if(!M||M.over&&!NET)return;const p=M.pl[i];if((p.emo||0)>1.2)return;p.emo=2.2;sfx(i?'laugh2':'laugh')}
 function toast(t,ms){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}
   el.textContent=t;el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',ms||3500)}
-$('mic').addEventListener('click',async()=>{
+let micBusy=0;
+async function micTap(ev){
+  if(ev&&ev.type==='pointerup')ev.preventDefault();
+  const t=Date.now();if(t-micBusy<600)return;micBusy=t;
   const b=$('mic');
   if(!NET||!NET.room||!NET.room.micOn){toast('Mikrofon hanya untuk main online.');return}
   if(b.classList.contains('on')){NET.room.micOff();b.classList.remove('on');toast('Mikrofon dimatikan');return}
@@ -430,7 +436,8 @@ $('mic').addEventListener('click',async()=>{
   try{await NET.room.micOn();done=true;b.classList.remove('wait');b.classList.add('on');toast('🎤 Mikrofon hidup. Lawan boleh dengar awak.')}
   catch(e){done=true;b.classList.remove('wait');const n=e&&e.name;
     toast(n==='NotAllowedError'?'Mikrofon tak dibenarkan. Pergi ke Settings > Safari > Microphone > Allow, kemudian muat semula.':e==='nopeer'?'Lawan belum bersambung.':n==='NotFoundError'?'Mikrofon tak dijumpai pada telefon ini.':'Mikrofon tak dapat dihidupkan ('+(n||e||'ralat')+').',7000)}
-});
+}
+$('mic').addEventListener('pointerup',micTap);$('mic').addEventListener('click',micTap);
 $('emo').onclick=()=>{if(!M)return;if(NET&&NET.role==='guest'){GI.ec=(GI.ec||0)+1;return}laugh(0)};
 $('restart').onclick=restart;$('rename').onclick=rename;
 
