@@ -90,7 +90,10 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
 .act .clr{width:36cqw;left:3cqw;top:100cqw;background:#8b5cf6}
 .ctrl .emo{position:absolute;left:2px;bottom:0;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;background:#2a2a35;border:2px solid #ffffff33;font-size:28px;line-height:1;display:grid;place-items:center;box-shadow:0 4px 0 #0007;touch-action:manipulation}
 .ctrl .emo:active{transform:translateY(3px)}
-.ctrl .mic{position:absolute;left:68px;bottom:6px;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;background:#2a2a35;border:2px solid #ffffff33;font-size:19px;line-height:1;display:grid;place-items:center;opacity:.55;touch-action:manipulation}
+.ctrl .mic{position:absolute;z-index:2;left:68px;bottom:6px;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:#2a2a35;border:2px solid #ffffff33;font-size:19px;line-height:1;display:grid;place-items:center;opacity:.55;touch-action:manipulation}
+#toast{position:fixed;left:50%;top:12px;transform:translate(-50%,-140%);z-index:9;max-width:min(92vw,420px);background:#111a;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background-color:#0d0b0ee8;color:#fff;border:1px solid #ffffff33;border-radius:14px;padding:10px 14px;font-size:15px;text-align:center;transition:transform .25s}
+#toast.show{transform:translate(-50%,0)}
+.ctrl .mic.wait{opacity:1;background:#f2a93b}
 .ctrl .mic.on{opacity:1;background:#e2483d;border-color:#fff;box-shadow:0 0 0 4px #e2483d55}
 .ctrl .mic[data-hear="1"]::after{content:"";position:absolute;right:-2px;top:-2px;width:12px;height:12px;border-radius:50%;background:#4cd07d;border:2px solid #0a1526}
 .act .jmp{width:44cqw;aspect-ratio:auto;height:26cqw;border-radius:14px;right:0;top:112cqw;background:#f2a93b;color:#10233f;border:0;font-size:clamp(14px,7cqw,17px)}
@@ -413,12 +416,21 @@ $('f').addEventListener('submit',e=>{
 $('i0').value=ls.get('abek-name')||'';
 $('pause').onclick=()=>{if(NET&&NET.role==='guest'){GI.pc=(GI.pc||0)+1;return}if(!M||M.over||!$('msg').hidden)return;paused=!paused;$('pause').textContent=paused?'Sambung':'Pause'};
 function laugh(i){if(!M||M.over&&!NET)return;const p=M.pl[i];if((p.emo||0)>1.2)return;p.emo=2.2;sfx(i?'laugh2':'laugh')}
-$('mic').onclick=async()=>{
-  const b=$('mic');if(!NET||!NET.room||!NET.room.micOn)return;
-  if(b.classList.contains('on')){NET.room.micOff();b.classList.remove('on');$('stat').textContent='Mikrofon dimatikan';return}
-  try{await NET.room.micOn();b.classList.add('on');$('stat').textContent='Mikrofon hidup: lawan boleh dengar awak'}
-  catch(e){$('stat').textContent=e&&e.name==='NotAllowedError'?'Mikrofon tak dibenarkan. Benarkan dalam tetapan browser.':'Mikrofon tak dapat dihidupkan'}
-};
+function toast(t,ms){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}
+  el.textContent=t;el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',ms||3500)}
+$('mic').addEventListener('click',async()=>{
+  const b=$('mic');
+  if(!NET||!NET.room||!NET.room.micOn){toast('Mikrofon hanya untuk main online.');return}
+  if(b.classList.contains('on')){NET.room.micOff();b.classList.remove('on');toast('Mikrofon dimatikan');return}
+  const ua=navigator.userAgent||'',inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(ua);
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast(inApp?'Mikrofon tak boleh dalam browser WhatsApp. Tekan ⋯ dan pilih "Open in Safari".':'Browser ini tak benarkan mikrofon. Buka link dalam Safari atau Chrome.',7000);return}
+  b.classList.add('wait');toast('Meminta kebenaran mikrofon... tekan "Allow".',6000);
+  let done=false;setTimeout(()=>{if(!done)toast('Tiada jawapan. Semak tetapan: Settings > Safari > Microphone > Allow.',7000)},9000);
+  try{await NET.room.micOn();done=true;b.classList.remove('wait');b.classList.add('on');toast('🎤 Mikrofon hidup. Lawan boleh dengar awak.')}
+  catch(e){done=true;b.classList.remove('wait');const n=e&&e.name;
+    toast(n==='NotAllowedError'?'Mikrofon tak dibenarkan. Pergi ke Settings > Safari > Microphone > Allow, kemudian muat semula.':e==='nopeer'?'Lawan belum bersambung.':n==='NotFoundError'?'Mikrofon tak dijumpai pada telefon ini.':'Mikrofon tak dapat dihidupkan ('+(n||e||'ralat')+').',7000)}
+});
 $('emo').onclick=()=>{if(!M)return;if(NET&&NET.role==='guest'){GI.ec=(GI.ec||0)+1;return}laugh(0)};
 $('restart').onclick=restart;$('rename').onclick=rename;
 
