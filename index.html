@@ -30,7 +30,7 @@ h1{font:800 clamp(30px,6vw,48px)/1.05 "Saira Condensed",sans-serif;margin:0 0 12
 .row .pt{text-align:center;background:#000;color:var(--acc);border-radius:6px;font-size:30px}
 .dot{width:14px;height:14px;border-radius:50%;background:var(--acc);visibility:hidden}.dot.on{visibility:visible}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
-.stat{font-size:14px;color:#cfe0f7;border-top:1px solid #ffffff22;padding-top:6px;margin-top:2px}
+.stat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:1.9em;line-height:1.9em;padding-top:0!important;font-size:14px;color:#cfe0f7;border-top:1px solid #ffffff22;padding-top:6px;margin-top:2px}
 .emo:active{transform:scale(.9)}
 .screen{position:relative;aspect-ratio:960/500;background:#10233f;overflow:hidden;border-radius:0 0 14px 14px}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -72,26 +72,28 @@ tr.ev td{font-weight:600;background:light-dark(#fff6d6,#2a2a1a)}
 details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
 .start details{font-size:14px;color:#cfe0f7}.start details label{display:grid;gap:4px;margin-top:8px}
 .how{margin:0;padding:12px 14px 12px 30px;background:#ffffff12;border-radius:12px;font-size:14px;display:grid;gap:4px}
-.stage{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.stage{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:max(56px,calc(env(safe-area-inset-bottom) + 40px))}
 .stage .ctrl{margin-top:auto;padding-top:14px}
-.ctrl{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px;align-items:start;margin-top:12px}
+.ctrl{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px;align-items:start;margin-top:12px}
 .joy{position:relative;justify-self:center;margin-top:0;width:min(86%,155px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--card) 55%,var(--line));border:2px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .joy .ring{position:absolute;inset:28%;border-radius:50%;border:2px dashed var(--line)}
 .knob{position:absolute;left:50%;top:50%;width:42%;aspect-ratio:1;margin:-21% 0 0 -21%;border-radius:50%;background:#3b5b8c;box-shadow:0 4px 10px #0006,inset 0 2px 0 #ffffff33;pointer-events:none;transition:transform .08s}
 .joy.on .knob{transition:none;background:#4a72ad}
 .pad{display:grid;grid-template-columns:1fr;gap:10px}
 /* round action cluster, sized from its own width */
-.act{display:block;position:relative;container-type:inline-size;width:100%;max-width:240px;justify-self:end;height:auto;aspect-ratio:100/142}
+.act{display:block;position:relative;container-type:inline-size;width:100%;max-width:240px;justify-self:end;height:auto;aspect-ratio:100/150}
 .act button{position:absolute;min-height:0;padding:0;border-radius:50%;aspect-ratio:1;font-size:clamp(14px,8cqw,19px);box-shadow:0 5px 0 #0007,inset 0 2px 0 #ffffff33}
 .act button:active,.act button.on{transform:translateY(3px);box-shadow:0 2px 0 #0007}
 .act .smh{width:54cqw;right:0;top:0;font-size:clamp(16px,10cqw,22px)}
 .act .hit{width:42cqw;left:0;top:50cqw}
 .act .drp{width:42cqw;right:6cqw;top:62cqw}
-.act .emo{width:28cqw;left:7cqw;top:110cqw;background:#2a2a35;border:2px solid #ffffff33;font-size:clamp(20px,14cqw,30px);line-height:1;display:grid;place-items:center}
+.act .clr{width:36cqw;left:3cqw;top:100cqw;background:#8b5cf6}
+.ctrl .emo{position:absolute;left:2px;bottom:0;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;background:#2a2a35;border:2px solid #ffffff33;font-size:28px;line-height:1;display:grid;place-items:center;box-shadow:0 4px 0 #0007;touch-action:manipulation}
+.ctrl .emo:active{transform:translateY(3px)}
 .act .jmp{width:44cqw;aspect-ratio:auto;height:26cqw;border-radius:14px;right:0;top:112cqw;background:#f2a93b;color:#10233f;border:0;font-size:clamp(14px,7cqw,17px)}
 
 .pad button{min-height:58px;padding:8px 4px;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:var(--card);color:var(--ink);border:1px solid var(--line);display:grid;place-items:center}
-.pad button.hit,.pad button.drp,.pad button.smh{color:#fff;border:0;font-size:18px}.pad button.hit{background:#2e8b57}.pad button.drp{background:#2f7de1}.pad button.smh{background:var(--p1)}.pad button.on{filter:brightness(1.25)}
+.pad button.hit,.pad button.drp,.pad button.smh,.pad button.clr{color:#fff;border:0;font-size:18px}.pad button.hit{background:#2e8b57}.pad button.drp{background:#2f7de1}.pad button.smh{background:var(--p1)}.pad button.on{filter:brightness(1.25)}
 .modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:5}.modal[hidden]{display:none}
 .card{background:var(--navy);color:#fff;border-radius:16px;padding:22px;text-align:center;display:grid;gap:10px;justify-items:center;max-width:380px;width:100%}
 .card h2{font:800 30px/1.05 "Saira Condensed",sans-serif;margin:0;color:var(--acc)}.card p{margin:0}
@@ -126,7 +128,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
       <label>Servis pertama<select id="fs"><option value="r">Undian</option><option value="0">Awak</option><option value="1">Lawan</option></select></label>
     </details>
   </form>
-  <ul class="how"><li><b>Joystick kiri</b> = gerak, tolak ke atas = lompat</li><li><b>Pukul</b> = bola tinggi ke belakang</li><li><b>Drop</b> = bola jatuh di depan jaring</li><li><b>Smash</b> = bola laju menjunam</li><li>Tekan bila bulu tangkis dekat dengan raket</li></ul>
+  <ul class="how"><li><b>Joystick kiri</b> = gerak kiri dan kanan</li><li><b>Lompat</b> = butang oren</li><li><b>Pukul</b> = pukulan biasa ke tengah gelanggang</li><li><b>Clear</b> = bola tinggi ke belakang lawan, dari mana-mana posisi</li><li><b>Drop</b> = bola jatuh di depan jaring</li><li><b>Smash</b> = bola laju menjunam</li><li>Tekan bila bulu tangkis dekat dengan raket</li></ul>
 </section>
 
 <section id="game" hidden>
@@ -138,17 +140,18 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
   </div>
   <div class="screen"><canvas id="c" width="960" height="500"></canvas></div>
   <div class="ctrl">
-    <div class="joy" id="joy" aria-label="Joystick: gerak kiri kanan, tolak ke atas untuk lompat"><div class="ring"></div><div class="knob" id="knob"></div></div>
+    <div class="joy" id="joy" aria-label="Joystick: gerak kiri kanan"><div class="ring"></div><div class="knob" id="knob"></div></div>
     <div class="pad act" data-p="0">
       <button data-k="m" class="smh">Smash</button>
       <button data-k="h" class="hit">Pukul</button>
       <button data-k="d" class="drp">Drop</button>
       <button data-k="j" class="jmp">Lompat</button>
-      <button class="emo" id="emo" aria-label="Hantar emoji gelak">😂</button>
+      <button data-k="c" class="clr">Clear</button>
     </div>
+    <button class="emo" id="emo" aria-label="Hantar emoji gelak">😂</button>
  </div>
   </div>
-  <p class="keys">Papan kekunci: A/D atau ←/→ gerak · W/↑ lompat · S/Space pukul · Q drop · E smash · P pause</p>
+  <p class="keys">Papan kekunci: A/D atau ←/→ gerak · W/↑ lompat · S/Space pukul · C clear · Q drop · E smash · P pause</p>
   <details class="logbox"><summary>Log skor (untuk semak)</summary>
     <p class="note">21 mata, menang 2 mata pada 20-20, maksimum 30. Pemenang rali servis: skor genap dari kanan, ganjil dari kiri.</p>
     <div class="scroll"><table><thead><tr><th>#</th><th>Set</th><th>Menang</th><th>Sebab</th><th class="n">Skor</th><th>Servis</th></tr></thead><tbody id="log"><tr><td colspan="6" class="empty">Belum ada rali.</td></tr></tbody></table></div>
@@ -241,7 +244,15 @@ function ballistic(tx,apex){
   const rise=sh.y-apex,t1=Math.sqrt(2*rise/G),t2=Math.sqrt(2*(F-apex)/G);
   sh.vy=-Math.sqrt(2*G*rise);sh.vx=(tx-sh.x)/(t1+t2);
 }
-const NAMES={drop:'Drop',clear:'Clear',smash:'SMASH!',drive:'SMASH!',serve:'Servis',short:'Servis pendek'};
+const NAMES={hit:'Pukul',drop:'Drop',clear:'Clear',smash:'SMASH!',drive:'SMASH!',serve:'Servis',short:'Servis pendek'};
+// Drive: flat and fast, skimming just over the net tape, landing at t
+function flat(t){
+  const sh=M.sh,dir=Math.sign(t-sh.x),a=Math.abs(N-sh.x),b=Math.abs(t-sh.x),yn=NT-rand(22,40);
+  const k=((yn-sh.y)/a-(F-sh.y)/b)/(.5*G*(a-b));
+  if(!(k>0)||a<20){fast(t,720);return}
+  let vx=1/Math.sqrt(k);vx=Math.min(vx,850);const T1=a/vx;
+  sh.vx=dir*vx;sh.vy=(yn-sh.y)/T1-.5*G*T1;
+}
 function fast(t,v){const sh=M.sh,T=Math.abs(t-sh.x)/v;sh.vx=Math.sign(t-sh.x)*v;sh.vy=(F-sh.y-.5*G*T*T)/T}
 function shoot(p,kind,st=.8){
   const opp=-M.side[p.i],sh=M.sh,tx=d=>N+opp*(30+d*(HALF-30));
@@ -249,7 +260,8 @@ function shoot(p,kind,st=.8){
   if(kind==='serve')ballistic(tx(rand(.6,.9)),rand(110,150));
   else if(kind==='short')ballistic(tx(rand(.27,.36)),NT-rand(35,50));
   else if(kind==='drive'){fast(tx(rand(.8,.97)),p.i?760:880);M.shake=.35}
-  else if(kind==='clear')ballistic(tx(.45+.5*st+rand(-.04,.03)),200-140*st+rand(-12,12));
+  else if(kind==='hit')ballistic(tx(rand(.42,.68)),rand(170,215));
+  else if(kind==='clear')ballistic(tx(rand(.86,.97)),rand(28,60));
   else if(kind==='drop')ballistic(tx(rand(.06,.24)),NT-rand(30,55));
   else{fast(tx(rand(.4,.75)),p.i?900:1050);M.flash=.12;M.shake=.4;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
   sh.last=p.i;
@@ -286,7 +298,7 @@ function bot(dt){
   if(B.react>0){B.react-=dt;return}
   if(Math.abs(p.x-B.tx)>6){if(p.x<B.tx)k.r=true;else k.l=true}
   if(s.last===0&&!B.miss&&p.sw<=0&&p.cool<=0&&(s.x-N)*side>0&&Math.abs(s.x-(p.x+f*16))<REACH-8&&s.y>F-200&&s.y<F-15){
-    const r=Math.random();p.force=s.y<F-170&&r<BOT.smash?'smash':r>1-BOT.drop?'drop':'clear';k.h=true}
+    const r=Math.random();p.force=s.y<F-170&&r<BOT.smash?'smash':r>1-BOT.drop?'drop':r<.6?'clear':'hit';k.h=true}
 }
 
 // ---------- update ----------
@@ -306,8 +318,8 @@ function update(dt){
     p.shotT=Math.max(0,(p.shotT||0)-dt);
     if(p.i===1&&!NET){if(k.h&&p.cool<=0){p.sw=.26;p.cool=.4;p.done=false;k.h=false}}
     else{
-      const now=performance.now();for(const key of ['h','d','m','j'])if(typeof k[key]==='number'&&now-k[key]>350)k[key]=false;
-      for(const [key,kd] of [['h','clear'],['d','drop'],['m','smash']])if(k[key]&&p.cool<=0){p.want=kd;p.sw=.3;p.cool=.35;p.done=false;k[key]=false}
+      const now=performance.now();for(const key of ['h','c','d','m','j'])if(typeof k[key]==='number'&&now-k[key]>350)k[key]=false;
+      for(const [key,kd] of [['h','hit'],['c','clear'],['d','drop'],['m','smash']])if(k[key]&&p.cool<=0){p.want=kd;p.sw=.3;p.cool=.35;p.done=false;k[key]=false}
     }
     if(p.sw>0){p.sw-=dt;
       if(!p.done){
@@ -361,7 +373,7 @@ function paint(){
   for(const i of [0,1]){$('n'+i).textContent=M.names[i];$('g'+i).textContent=M.games[i];$('p'+i).textContent=M.pts[i];$('d'+i).classList.toggle('on',!M.over&&M.server===i)}
   if(M.over)return;
   const sp=M.pts[M.server];
-  $('stat').textContent=(M.need>1?'Set '+M.gameNo+' · ':'')+(NET?'Servis: '+M.names[M.server]:M.server===0?'Giliran awak servis: Pukul = tinggi, Drop = pendek':'Servis: Bot')+' ('+(sp%2?'kiri':'kanan')+')'+(M.pts[0]>=20&&M.pts[1]>=20?' · Deuce':'');
+  $('stat').textContent=(M.need>1?'Set '+M.gameNo+' · ':'')+(NET?'Servis: '+M.names[M.server]:M.server===0?'Servis: awak':'Servis: Bot')+' ('+(sp%2?'kiri':'kanan')+')'+(M.pts[0]>=20&&M.pts[1]>=20?' · Deuce':'');
 }
 function renderLog(){
   const tb=$('log');tb.textContent='';
@@ -399,7 +411,7 @@ function laugh(i){if(!M||M.over&&!NET)return;const p=M.pl[i];if((p.emo||0)>1.2)r
 $('emo').onclick=()=>{if(!M)return;if(NET&&NET.role==='guest'){GI.ec=(GI.ec||0)+1;return}laugh(0)};
 $('restart').onclick=restart;$('rename').onclick=rename;
 
-const KM={KeyA:[0,'l'],KeyD:[0,'r'],KeyW:[0,'j'],KeyS:[0,'h'],ArrowLeft:[0,'l'],ArrowRight:[0,'r'],ArrowUp:[0,'j'],ArrowDown:[0,'h'],Space:[0,'h'],KeyQ:[0,'d'],KeyE:[0,'m']};
+const KM={KeyA:[0,'l'],KeyD:[0,'r'],KeyW:[0,'j'],KeyS:[0,'h'],ArrowLeft:[0,'l'],ArrowRight:[0,'r'],ArrowUp:[0,'j'],ArrowDown:[0,'h'],Space:[0,'h'],KeyQ:[0,'d'],KeyE:[0,'m'],KeyC:[0,'c']};
 addEventListener('keydown',e=>{
   if(e.target.matches('input,select'))return;
   const m=KM[e.code];if(m){e.preventDefault();if(!e.repeat)inp[m[0]][m[1]]=(m[1]==='l'||m[1]==='r')?true:performance.now()}
@@ -478,7 +490,7 @@ function startHost(gp){
 }
 function readGuest(g){
   const k=inp[1],sn=NET.seen;k.l=!!g.l;k.r=!!g.r;
-  for(const [c,key] of [['jc','j'],['hc','h'],['dc','d'],['mc','m']]){const v=+g[c]||0;if(sn[c]!=null&&v>sn[c])k[key]=true;sn[c]=v}
+  for(const [c,key] of [['jc','j'],['hc','h'],['cc','c'],['dc','d'],['mc','m']]){const v=+g[c]||0;if(sn[c]!=null&&v>sn[c])k[key]=true;sn[c]=v}
   const ec=+g.ec||0;if(sn.ec!=null&&ec>sn.ec)laugh(1);sn.ec=ec;
   const pc=+g.pc||0;if(sn.pc!=null&&pc>sn.pc&&M&&!M.over&&!M.msg){paused=!paused;$('pause').textContent=paused?'Sambung':'Pause'}sn.pc=pc;
 }
@@ -525,7 +537,7 @@ function applyState(s){
 function guestStep(dt){
   const k=inp[0];
   GI.l=!!k.l;GI.r=!!k.r;
-  for(const [c,key] of [['jc','j'],['hc','h'],['dc','d'],['mc','m']])if(k[key]){GI[c]=(GI[c]||0)+1;k[key]=false}
+  for(const [c,key] of [['jc','j'],['hc','h'],['cc','c'],['dc','d'],['mc','m']])if(k[key]){GI[c]=(GI[c]||0)+1;k[key]=false}
   const js=JSON.stringify(GI);if(js!==GIs&&NET.room){GIs=js;NET.room.presence({in:{...GI}}).catch(()=>{})}
   if(M&&M.phase==='rally'&&!paused&&M.sh.y<F){const s=M.sh;s.vy+=G*dt;s.x+=s.vx*dt;s.y=Math.min(F,s.y+s.vy*dt)}
   if(M)M.pl.forEach(p=>p.sw=Math.max(0,p.sw-dt));
@@ -533,10 +545,10 @@ function guestStep(dt){
 
 // ---------- joystick ----------
 {const jy=$('joy'),kn=$('knob');let id=null,up=false;
-  const set=(dx,dy)=>{const R=jy.clientWidth/2,m=R*.6,d=Math.hypot(dx,dy),k=d>m?m/d:1;dx*=k;dy*=k;
+  const set=(dx,dy)=>{const R=jy.clientWidth/2,m=R*.6;dx=Math.max(-m,Math.min(m,dx));dy=0;
     kn.style.transform='translate('+dx+'px,'+dy+'px)';const t=m*.3;
     inp[0].l=dx<-t;inp[0].r=dx>t;
-    if(dy<-m*.6&&!up){up=true;inp[0].j=true}else if(dy>-m*.3)up=false};
+    };
   const pos=e=>{const r=jy.getBoundingClientRect();set(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)};
   jy.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;try{jy.setPointerCapture(id)}catch(_){}jy.classList.add('on');pos(e)});
   jy.addEventListener('pointermove',e=>{if(e.pointerId===id)pos(e)});
