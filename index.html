@@ -123,7 +123,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
     <div class="seg" role="tablist"><button type="button" id="mBot" class="on">Lawan Bot</button><button type="button" id="mOn">Online (2 telefon)</button></div>
     <div id="botp"><button type="submit" class="go">Main</button>
     <p class="vs">Lawan Bot · Level Sederhana</p></div>
-    <p class="ver">Versi 1.4 (mikrofon)</p>
+    <p class="ver">Versi 1.6</p>
     <div id="onl" hidden>
       <button type="button" class="go" id="mk">Cipta bilik</button>
       <p class="or">atau masuk bilik lawan</p>
@@ -157,7 +157,6 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
       <button data-k="c" class="clr">Clear</button>
     </div>
     <button class="emo" id="emo" aria-label="Hantar emoji gelak">😂</button>
-    <button class="mic" id="mic" hidden aria-label="Mikrofon: tekan untuk bercakap">🎤</button>
  </div>
   </div>
   <p class="keys">Papan kekunci: A/D atau ←/→ gerak · W/↑ lompat · S/Space pukul · C clear · Q drop · E smash · P pause</p>
@@ -166,7 +165,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
     <div class="scroll"><table><thead><tr><th>#</th><th>Set</th><th>Menang</th><th>Sebab</th><th class="n">Skor</th><th>Servis</th></tr></thead><tbody id="log"><tr><td colspan="6" class="empty">Belum ada rali.</td></tr></tbody></table></div>
   </details>
   <div class="bar ctl"><button id="pause">Pause</button><button id="restart">Mula semula</button><button id="rename">Menu</button><button id="snd">Bunyi: On</button></div>
-  <p class="ver" style="color:inherit;margin-top:10px">Versi 1.4 (mikrofon)</p>
+  <p class="ver" style="color:inherit;margin-top:10px">Versi 1.6</p>
 </section>
 </div>
 <div class="modal" id="msg" hidden><div class="card"><h2 id="mt"></h2><p id="mp"></p><div class="bar" id="mb"></div></div></div>
@@ -210,7 +209,7 @@ function silentWav(){const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=
   v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 function unlock(){
-  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(navigator.audioSession&&!window.__micOn)navigator.audioSession.type='playback'}catch(e){}
   const a=ac();
   if(a){try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}catch(e){}
     a.resume&&a.resume().catch(()=>{})}
@@ -421,23 +420,6 @@ $('pause').onclick=()=>{if(NET&&NET.role==='guest'){GI.pc=(GI.pc||0)+1;return}if
 function laugh(i){if(!M||M.over&&!NET)return;const p=M.pl[i];if((p.emo||0)>1.2)return;p.emo=2.2;sfx(i?'laugh2':'laugh')}
 function toast(t,ms){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}
   el.textContent=t;el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',ms||3500)}
-let micBusy=0;
-async function micTap(ev){
-  if(ev&&ev.type==='pointerup')ev.preventDefault();
-  const t=Date.now();if(t-micBusy<600)return;micBusy=t;
-  const b=$('mic');
-  if(!NET||!NET.room||!NET.room.micOn){toast('Mikrofon hanya untuk main online.');return}
-  if(b.classList.contains('on')){NET.room.micOff();b.classList.remove('on');toast('Mikrofon dimatikan');return}
-  const ua=navigator.userAgent||'',inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(ua);
-  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    toast(inApp?'Mikrofon tak boleh dalam browser WhatsApp. Tekan ⋯ dan pilih "Open in Safari".':'Browser ini tak benarkan mikrofon. Buka link dalam Safari atau Chrome.',7000);return}
-  b.classList.add('wait');toast('Meminta kebenaran mikrofon... tekan "Allow".',6000);
-  let done=false;setTimeout(()=>{if(!done)toast('Tiada jawapan. Semak tetapan: Settings > Safari > Microphone > Allow.',7000)},9000);
-  try{await NET.room.micOn();done=true;b.classList.remove('wait');b.classList.add('on');toast('🎤 Mikrofon hidup. Lawan boleh dengar awak.')}
-  catch(e){done=true;b.classList.remove('wait');const n=e&&e.name;
-    toast(n==='NotAllowedError'?'Mikrofon tak dibenarkan. Pergi ke Settings > Safari > Microphone > Allow, kemudian muat semula.':e==='nopeer'?'Lawan belum bersambung.':n==='NotFoundError'?'Mikrofon tak dijumpai pada telefon ini.':'Mikrofon tak dapat dihidupkan ('+(n||e||'ralat')+').',7000)}
-}
-$('mic').addEventListener('pointerup',micTap);$('mic').addEventListener('click',micTap);
 $('emo').onclick=()=>{if(!M)return;if(NET&&NET.role==='guest'){GI.ec=(GI.ec||0)+1;return}laugh(0)};
 $('restart').onclick=restart;$('rename').onclick=rename;
 
@@ -464,7 +446,7 @@ let RAUD=null;
 function playRemote(st){if(!RAUD){RAUD=document.createElement('audio');RAUD.autoplay=true;RAUD.setAttribute('playsinline','');document.body.appendChild(RAUD)}
   RAUD.srcObject=st;RAUD.play().catch(()=>{});setTalk(true)}
 function stopRemote(){if(RAUD){RAUD.srcObject=null}setTalk(false)}
-function setTalk(on){const m=$('mic');if(m)m.dataset.hear=on?'1':''}
+function setTalk(on){}
 // Peer-to-peer link (PeerJS / WebRTC). Same small API as before: presence(), onPeers(), leave().
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
   {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]};
@@ -490,10 +472,15 @@ ROOM={join:(code,host)=>new Promise((res,rej)=>{
     micOn:async()=>{
       if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 'nomic';
       if(!remoteId)throw 'nopeer';
-      micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      // iPhone: capture is refused while the audio session is 'playback'
+      try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+      const C={audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}};
+      try{micStream=await navigator.mediaDevices.getUserMedia(C)}
+      catch(e){if(e&&e.name==='InvalidStateError'){try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(_){}micStream=await navigator.mediaDevices.getUserMedia({audio:true})}else throw e}
+      window.__micOn=true;
       outCall=pk.call(remoteId,micStream);
     },
-    micOff:()=>{try{outCall&&outCall.close()}catch(e){}outCall=null;if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}}};
+    micOff:()=>{try{outCall&&outCall.close()}catch(e){}outCall=null;if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}window.__micOn=false;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}};
   pk.on('call',call=>{call.answer();call.on('stream',st=>playRemote(st));call.on('close',()=>stopRemote())});
   pk.on('open',()=>{if(host){done=true;res(api)}else wire(pk.connect('abekbc-'+code,{reliable:false,serialization:'json'}))});
   pk.on('connection',c=>{if(host)wire(c)});
@@ -505,7 +492,7 @@ function setMode(on){$('mBot').classList.toggle('on',!on);$('mOn').classList.tog
 $('mBot').onclick=()=>setMode(false);$('mOn').onclick=()=>setMode(true);
 function myName(){const n=$('i0').value.trim();if(!n){$('err').textContent='Sila isi nama awak.';$('i0').focus();return null}$('err').textContent='';ls.set('abek-name',n);return n}
 function lobby(t,c,p){$('onl').hidden=true;$('lobby').hidden=false;$('lt').textContent=t;$('lc').textContent=c||'';$('lp').textContent=p||''}
-function leaveNet(){const mb=$('mic');mb.hidden=true;mb.classList.remove('on');stopRemote();if(NET&&NET.room){try{NET.room.leave()}catch(e){}}if(NET&&NET.tm)clearTimeout(NET.tm);NET=null;$('lobby').hidden=true;$('onl').hidden=!$('mOn').classList.contains('on');$('restart').hidden=false}
+function leaveNet(){if(NET&&NET.room){try{NET.room.leave()}catch(e){}}if(NET&&NET.tm)clearTimeout(NET.tm);NET=null;$('lobby').hidden=true;$('onl').hidden=!$('mOn').classList.contains('on');$('restart').hidden=false}
 $('lx').onclick=()=>leaveNet();
 async function openRoom(code,host){
   try{return await ROOM.join(code,host)}catch(e){
@@ -527,7 +514,7 @@ $('mk').onclick=async()=>{
 };
 function startHost(gp){
   let gn=String(gp.presence.n).slice(0,16).trim()||'Lawan';const n=$('i0').value.trim();if(gn.toLowerCase()===n.toLowerCase())gn+=' 2';
-  NET.guest=gp.peer;NET.started=true;$('mic').hidden=false;
+  NET.guest=gp.peer;NET.started=true;
   const fs=$('fs').value,first=fs==='r'?(Math.random()<.5?0:1):+fs;
   $('setup').hidden=true;$('game').hidden=false;paused=false;$('pause').textContent='Pause';
   newMatch([n,gn],+$('fmt').value,first);M.first0=first;$('game').scrollIntoView({block:'start'});
@@ -562,7 +549,7 @@ function applyState(s){
   if(!s||!Array.isArray(s.P)||!Array.isArray(s.S))return;
   const fresh=!M||M.id!==s.v||$('game').hidden;
   if(fresh){M={id:s.v,pl:[0,1].map(i=>({i,x:0,jump:0,sw:0,walk:0})),sh:{},msg:null};logRows=[];renderLog();
-    $('setup').hidden=true;$('game').hidden=false;$('restart').hidden=true;$('msg').hidden=true;$('mic').hidden=false;$('game').scrollIntoView({block:'start'})}
+    $('setup').hidden=true;$('game').hidden=false;$('restart').hidden=true;$('msg').hidden=true;$('game').scrollIntoView({block:'start'})}
   if(!fresh){if((+s.nt||0)>(M.netN||0))sfx('hit');if(M.phase==='rally'&&s.ph==='dead')sfx('land');
     s.P.forEach((q,i)=>{if(q[3]&&+q[4]>(M.pl[i].shotT||0)+.05)sfx(q[3]==='SMASH!'?'smash':'hit')})}
   M.netN=+s.nt||0;
