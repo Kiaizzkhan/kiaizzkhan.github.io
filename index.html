@@ -120,12 +120,11 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
     <label for="i0">Nama awak</label>
     <input id="i0" maxlength="16" autocomplete="off" placeholder="Contoh: Abe K">
     <div class="err" id="err"></div>
-    <div class="seg" role="tablist"><button type="button" id="mBot" class="on">Lawan Bot</button><button type="button" id="mOn">Online (2 telefon)</button></div>
-    <div id="botp"><button type="submit" class="go">Main</button>
+    <div class="seg" role="tablist"><button type="button" id="mOn" class="on">Multiplayer</button><button type="button" id="mBot">Lawan Bot</button></div>
+    <div id="botp" hidden><button type="submit" class="go">Main</button>
     <p class="vs">Lawan Bot · Level Sederhana</p></div>
-    <p class="ver">Versi 1.6</p>
-    <div id="onl" hidden>
-      <button type="button" class="go" id="mk">Cipta bilik</button>
+    <div id="onl">
+      <button type="button" class="go" id="mk">Create room</button>
       <p class="or">atau masuk bilik lawan</p>
       <div class="join"><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Kod 4 nombor" aria-label="Kod bilik"><button type="button" id="jn">Masuk</button></div>
       <p class="vs" id="onote">Kedua-dua telefon buka link game ini. Guna WiFi untuk sambungan paling stabil.</p>
@@ -135,6 +134,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
       <label>Format<select id="fmt"><option value="1">1 set (21 mata)</option><option value="2">Terbaik 3 set</option></select></label>
       <label>Servis pertama<select id="fs"><option value="r">Undian</option><option value="0">Awak</option><option value="1">Lawan</option></select></label>
     </details>
+    <p class="ver">Versi 1.7</p>
   </form>
   <ul class="how"><li><b>Joystick kiri</b> = gerak kiri dan kanan</li><li><b>Lompat</b> = butang oren</li><li><b>Pukul</b> = pukulan biasa ke tengah gelanggang</li><li><b>Clear</b> = bola tinggi ke belakang lawan, dari mana-mana posisi</li><li><b>Drop</b> = bola jatuh di depan jaring</li><li><b>Smash</b> = bola laju menjunam</li><li>Tekan bila bulu tangkis dekat dengan raket</li></ul>
 </section>
@@ -165,7 +165,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
     <div class="scroll"><table><thead><tr><th>#</th><th>Set</th><th>Menang</th><th>Sebab</th><th class="n">Skor</th><th>Servis</th></tr></thead><tbody id="log"><tr><td colspan="6" class="empty">Belum ada rali.</td></tr></tbody></table></div>
   </details>
   <div class="bar ctl"><button id="pause">Pause</button><button id="restart">Mula semula</button><button id="rename">Menu</button><button id="snd">Bunyi: On</button></div>
-  <p class="ver" style="color:inherit;margin-top:10px">Versi 1.6</p>
+  <p class="ver" style="color:inherit;margin-top:10px">Versi 1.7</p>
 </section>
 </div>
 <div class="modal" id="msg" hidden><div class="card"><h2 id="mt"></h2><p id="mp"></p><div class="bar" id="mb"></div></div></div>
@@ -496,7 +496,7 @@ function leaveNet(){if(NET&&NET.room){try{NET.room.leave()}catch(e){}}if(NET&&NE
 $('lx').onclick=()=>leaveNet();
 async function openRoom(code,host){
   try{return await ROOM.join(code,host)}catch(e){
-    $('err').textContent=e==='nolib'?'Tak dapat muat sistem online. Semak internet dan muat semula.':e==='peer-unavailable'?'Bilik '+code+' tak dijumpai. Semak kod, dan pastikan lawan sudah cipta bilik.':e==='unavailable-id'?'Kod itu sedang digunakan. Tekan Cipta bilik sekali lagi.':'Tak dapat sambung. Cuba guna WiFi, kemudian cuba lagi.';
+    $('err').textContent=e==='nolib'?'Tak dapat muat sistem online. Semak internet dan muat semula.':e==='peer-unavailable'?'Bilik '+code+' tak dijumpai. Semak kod, dan pastikan lawan sudah tekan Create room.':e==='unavailable-id'?'Kod itu sedang digunakan. Tekan Create room sekali lagi.':'Tak dapat sambung. Cuba guna WiFi, kemudian cuba lagi.';
     return null}
 }
 $('mk').onclick=async()=>{
@@ -537,7 +537,7 @@ $('jn').onclick=async()=>{
   if(!/^\d{4}$/.test(code)){$('err').textContent='Masukkan kod 4 nombor.';return}
   lobby('Masuk bilik',code,'Menyambung...');const rm=await openRoom(code,false);if(!rm){leaveNet();return}
   NET={role:'guest',room:rm,code};GI={};GIs='';rm.presence({r:'g',n,in:{}});
-  NET.tm=setTimeout(()=>{if(NET&&NET.role==='guest'&&!M)lobby('Bilik '+code+' tak dijumpai','','Semak kod, dan pastikan lawan sudah cipta bilik.')},12000);
+  NET.tm=setTimeout(()=>{if(NET&&NET.role==='guest'&&!M)lobby('Bilik '+code+' tak dijumpai','','Semak kod, dan pastikan lawan sudah tekan Create room.')},12000);
   rm.onPeers(ch=>{if(!NET||NET.room!==rm)return;
     const hp=ch.peers.find(p=>!p.sameTab&&p.presence&&p.presence.r==='h');
     if(hp&&hp.presence.s)applyState(hp.presence.s);
