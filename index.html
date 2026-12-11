@@ -90,6 +90,9 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
 .act .clr{width:36cqw;left:3cqw;top:100cqw;background:#8b5cf6}
 .ctrl .emo{position:absolute;left:2px;bottom:0;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;background:#2a2a35;border:2px solid #ffffff33;font-size:28px;line-height:1;display:grid;place-items:center;box-shadow:0 4px 0 #0007;touch-action:manipulation}
 .ctrl .emo:active{transform:translateY(3px)}
+.ctrl .mic{position:absolute;left:68px;bottom:6px;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;background:#2a2a35;border:2px solid #ffffff33;font-size:19px;line-height:1;display:grid;place-items:center;opacity:.55;touch-action:manipulation}
+.ctrl .mic.on{opacity:1;background:#e2483d;border-color:#fff;box-shadow:0 0 0 4px #e2483d55}
+.ctrl .mic[data-hear="1"]::after{content:"";position:absolute;right:-2px;top:-2px;width:12px;height:12px;border-radius:50%;background:#4cd07d;border:2px solid #0a1526}
 .act .jmp{width:44cqw;aspect-ratio:auto;height:26cqw;border-radius:14px;right:0;top:112cqw;background:#f2a93b;color:#10233f;border:0;font-size:clamp(14px,7cqw,17px)}
 
 .pad button{min-height:58px;padding:8px 4px;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:var(--card);color:var(--ink);border:1px solid var(--line);display:grid;place-items:center}
@@ -149,6 +152,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
       <button data-k="c" class="clr">Clear</button>
     </div>
     <button class="emo" id="emo" aria-label="Hantar emoji gelak">😂</button>
+    <button class="mic" id="mic" hidden aria-label="Mikrofon: tekan untuk bercakap">🎤</button>
  </div>
   </div>
   <p class="keys">Papan kekunci: A/D atau ←/→ gerak · W/↑ lompat · S/Space pukul · C clear · Q drop · E smash · P pause</p>
@@ -205,9 +209,10 @@ function unlock(){
   if(a){try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}catch(e){}
     a.resume&&a.resume().catch(()=>{})}
   if(!SIL){try{SIL=new Audio(silentWav());SIL.loop=true;SIL.setAttribute('playsinline','');SIL.play().catch(()=>{SIL=null})}catch(e){SIL=null}}
+  if(RAUD&&RAUD.srcObject&&RAUD.paused)RAUD.play().catch(()=>{});
   if(a&&a.state==='running')unlocked=true;
 }
-['touchend','click','keydown','pointerup'].forEach(ev=>addEventListener(ev,()=>{if(!unlocked||AC.state!=='running')unlock()},true));
+['touchend','click','keydown','pointerup'].forEach(ev=>addEventListener(ev,()=>{if(!unlocked||AC.state!=='running'||(RAUD&&RAUD.paused&&RAUD.srcObject))unlock()},true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC)AC.resume().catch(()=>{})});
 function noise(t,dur,type,f0,f1,gain,q){const a=AC,src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();
   src.buffer=NB;fl.type=type;fl.frequency.setValueAtTime(f0,t);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,t+dur);if(q)fl.Q.value=q;
@@ -408,6 +413,12 @@ $('f').addEventListener('submit',e=>{
 $('i0').value=ls.get('abek-name')||'';
 $('pause').onclick=()=>{if(NET&&NET.role==='guest'){GI.pc=(GI.pc||0)+1;return}if(!M||M.over||!$('msg').hidden)return;paused=!paused;$('pause').textContent=paused?'Sambung':'Pause'};
 function laugh(i){if(!M||M.over&&!NET)return;const p=M.pl[i];if((p.emo||0)>1.2)return;p.emo=2.2;sfx(i?'laugh2':'laugh')}
+$('mic').onclick=async()=>{
+  const b=$('mic');if(!NET||!NET.room||!NET.room.micOn)return;
+  if(b.classList.contains('on')){NET.room.micOff();b.classList.remove('on');$('stat').textContent='Mikrofon dimatikan';return}
+  try{await NET.room.micOn();b.classList.add('on');$('stat').textContent='Mikrofon hidup: lawan boleh dengar awak'}
+  catch(e){$('stat').textContent=e&&e.name==='NotAllowedError'?'Mikrofon tak dibenarkan. Benarkan dalam tetapan browser.':'Mikrofon tak dapat dihidupkan'}
+};
 $('emo').onclick=()=>{if(!M)return;if(NET&&NET.role==='guest'){GI.ec=(GI.ec||0)+1;return}laugh(0)};
 $('restart').onclick=restart;$('rename').onclick=rename;
 
@@ -430,19 +441,24 @@ document.querySelectorAll('.pad').forEach(pd=>{const i=+pd.dataset.p;pd.querySel
 // ---------- online (2 telefon) ----------
 // Host runs the game and puts the full state in its presence; guest renders it and puts its buttons in its presence.
 let GI={},GIs='';const r1=v=>Math.round(v*10)/10;
+let RAUD=null;
+function playRemote(st){if(!RAUD){RAUD=document.createElement('audio');RAUD.autoplay=true;RAUD.setAttribute('playsinline','');document.body.appendChild(RAUD)}
+  RAUD.srcObject=st;RAUD.play().catch(()=>{});setTalk(true)}
+function stopRemote(){if(RAUD){RAUD.srcObject=null}setTalk(false)}
+function setTalk(on){const m=$('mic');if(m)m.dataset.hear=on?'1':''}
 // Peer-to-peer link (PeerJS / WebRTC). Same small API as before: presence(), onPeers(), leave().
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
   {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]};
 ROOM={join:(code,host)=>new Promise((res,rej)=>{
   if(!window.Peer){rej('nolib');return}
   const me=host?'abekbc-'+code:undefined,pk=new Peer(me,{config:ICE,debug:0});
-  let pres={},other=null,conn=null,hs=[],done=false,lastSend=0,timer=null;
+  let pres={},other=null,conn=null,hs=[],done=false,lastSend=0,timer=null,remoteId=null,outCall=null,micStream=null;
   const list=()=>[{peer:'me',sameTab:true,presence:pres}].concat(other?[{peer:other.id,sameTab:false,presence:other.p}]:[]);
   const fire=left=>{const ps=list();hs.forEach(h=>{try{h({peers:ps,left:left||[]})}catch(e){}})};
   const flush=()=>{timer=null;lastSend=performance.now();if(conn&&conn.open)try{conn.send(pres)}catch(e){}};
   const wire=c=>{
     if(conn&&conn.open&&host){c.close();return}
-    conn=c;other={id:c.peer+':'+Math.random().toString(36).slice(2,6),p:{}};
+    conn=c;remoteId=c.peer;other={id:c.peer+':'+Math.random().toString(36).slice(2,6),p:{}};
     c.on('open',()=>{flush();if(!done){done=true;res(api)}});
     c.on('data',d=>{if(d&&typeof d==='object'&&conn===c){other.p=d;fire()}});
     c.on('close',()=>{if(conn!==c)return;const o=other;other=null;conn=null;fire(o?[{peer:o.id,presence:o.p}]:[])});
@@ -450,7 +466,16 @@ ROOM={join:(code,host)=>new Promise((res,rej)=>{
   const api={presence:async patch=>{pres={...pres,...patch};const t=performance.now();
       if(t-lastSend>33)flush();else if(!timer)timer=setTimeout(flush,33-(t-lastSend))},
     onPeers:h=>{hs.push(h);setTimeout(()=>h({peers:list(),left:[]}),0);return()=>{}},
-    leave:async()=>{try{pk.destroy()}catch(e){}}};
+    leave:async()=>{try{api.micOff()}catch(e){}try{pk.destroy()}catch(e){}},
+    // voice: each side that turns its mic on calls the other; the other answers listen-only
+    micOn:async()=>{
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 'nomic';
+      if(!remoteId)throw 'nopeer';
+      micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      outCall=pk.call(remoteId,micStream);
+    },
+    micOff:()=>{try{outCall&&outCall.close()}catch(e){}outCall=null;if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}}};
+  pk.on('call',call=>{call.answer();call.on('stream',st=>playRemote(st));call.on('close',()=>stopRemote())});
   pk.on('open',()=>{if(host){done=true;res(api)}else wire(pk.connect('abekbc-'+code,{reliable:false,serialization:'json'}))});
   pk.on('connection',c=>{if(host)wire(c)});
   pk.on('error',e=>{if(!done){done=true;try{pk.destroy()}catch(_){}rej(e&&e.type||'err')}});
@@ -461,7 +486,7 @@ function setMode(on){$('mBot').classList.toggle('on',!on);$('mOn').classList.tog
 $('mBot').onclick=()=>setMode(false);$('mOn').onclick=()=>setMode(true);
 function myName(){const n=$('i0').value.trim();if(!n){$('err').textContent='Sila isi nama awak.';$('i0').focus();return null}$('err').textContent='';ls.set('abek-name',n);return n}
 function lobby(t,c,p){$('onl').hidden=true;$('lobby').hidden=false;$('lt').textContent=t;$('lc').textContent=c||'';$('lp').textContent=p||''}
-function leaveNet(){if(NET&&NET.room){try{NET.room.leave()}catch(e){}}if(NET&&NET.tm)clearTimeout(NET.tm);NET=null;$('lobby').hidden=true;$('onl').hidden=!$('mOn').classList.contains('on');$('restart').hidden=false}
+function leaveNet(){const mb=$('mic');mb.hidden=true;mb.classList.remove('on');stopRemote();if(NET&&NET.room){try{NET.room.leave()}catch(e){}}if(NET&&NET.tm)clearTimeout(NET.tm);NET=null;$('lobby').hidden=true;$('onl').hidden=!$('mOn').classList.contains('on');$('restart').hidden=false}
 $('lx').onclick=()=>leaveNet();
 async function openRoom(code,host){
   try{return await ROOM.join(code,host)}catch(e){
@@ -483,7 +508,7 @@ $('mk').onclick=async()=>{
 };
 function startHost(gp){
   let gn=String(gp.presence.n).slice(0,16).trim()||'Lawan';const n=$('i0').value.trim();if(gn.toLowerCase()===n.toLowerCase())gn+=' 2';
-  NET.guest=gp.peer;NET.started=true;
+  NET.guest=gp.peer;NET.started=true;$('mic').hidden=false;
   const fs=$('fs').value,first=fs==='r'?(Math.random()<.5?0:1):+fs;
   $('setup').hidden=true;$('game').hidden=false;paused=false;$('pause').textContent='Pause';
   newMatch([n,gn],+$('fmt').value,first);M.first0=first;$('game').scrollIntoView({block:'start'});
@@ -518,7 +543,7 @@ function applyState(s){
   if(!s||!Array.isArray(s.P)||!Array.isArray(s.S))return;
   const fresh=!M||M.id!==s.v||$('game').hidden;
   if(fresh){M={id:s.v,pl:[0,1].map(i=>({i,x:0,jump:0,sw:0,walk:0})),sh:{},msg:null};logRows=[];renderLog();
-    $('setup').hidden=true;$('game').hidden=false;$('restart').hidden=true;$('msg').hidden=true;$('game').scrollIntoView({block:'start'})}
+    $('setup').hidden=true;$('game').hidden=false;$('restart').hidden=true;$('msg').hidden=true;$('mic').hidden=false;$('game').scrollIntoView({block:'start'})}
   if(!fresh){if((+s.nt||0)>(M.netN||0))sfx('hit');if(M.phase==='rally'&&s.ph==='dead')sfx('land');
     s.P.forEach((q,i)=>{if(q[3]&&+q[4]>(M.pl[i].shotT||0)+.05)sfx(q[3]==='SMASH!'?'smash':'hit')})}
   M.netN=+s.nt||0;
