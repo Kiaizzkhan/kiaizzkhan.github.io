@@ -141,9 +141,9 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
       <label>Format<select id="fmt"><option value="1">1 set (21 mata)</option><option value="2">Terbaik 3 set</option></select></label>
       <label>Servis pertama<select id="fs"><option value="r">Undian</option><option value="0">Awak</option><option value="1">Lawan</option></select></label>
     </details>
-    <p class="ver">Versi 1.8</p>
+    <p class="ver">Versi 1.9</p>
   </form>
-  <ul class="how"><li><b>Joystick kiri</b> = gerak kiri dan kanan</li><li><b>Lompat</b> = butang oren</li><li><b>Pukul</b> = pukulan biasa ke tengah gelanggang</li><li><b>Clear</b> = bola tinggi ke belakang lawan, dari mana-mana posisi</li><li><b>Drop</b> = bola jatuh di depan jaring</li><li><b>Smash</b> = bola laju menjunam</li><li>Tekan bila bulu tangkis dekat dengan raket</li></ul>
+  <ul class="how"><li><b>Joystick kiri</b> = gerak kiri dan kanan</li><li><b>Lompat</b> = butang oren</li><li><b>Pukul</b> = pukulan biasa ke tengah gelanggang</li><li><b>Clear</b> = bola laju ke belakang lawan, dari mana-mana posisi</li><li><b>Drop</b> = bola jatuh di depan jaring</li><li><b>Smash</b> = bola laju menjunam</li><li>Tekan bila bulu tangkis dekat dengan raket</li></ul>
 </section>
 
 <section id="game" hidden>
@@ -173,7 +173,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
     <div class="scroll"><table><thead><tr><th>#</th><th>Set</th><th>Menang</th><th>Sebab</th><th class="n">Skor</th><th>Servis</th></tr></thead><tbody id="log"><tr><td colspan="6" class="empty">Belum ada rali.</td></tr></tbody></table></div>
   </details>
   <div class="bar ctl"><button id="pause">Pause</button><button id="restart">Mula semula</button><button id="rename">Menu</button><button id="snd">Bunyi: On</button></div>
-  <p class="ver" style="color:inherit;margin-top:10px">Versi 1.8</p>
+  <p class="ver" style="color:inherit;margin-top:10px">Versi 1.9</p>
 </section>
 </div>
 <div class="modal" id="pm" hidden><div class="card"><h2>Pause</h2><div class="pmb" id="pmb"></div></div></div>
@@ -280,7 +280,7 @@ function shoot(p,kind,st=.8){
   else if(kind==='short')ballistic(tx(rand(.27,.36)),NT-rand(35,50));
   else if(kind==='drive'){fast(tx(rand(.8,.97)),p.i?760:880);M.shake=.35}
   else if(kind==='hit')ballistic(tx(rand(.42,.68)),rand(170,215));
-  else if(kind==='clear')ballistic(tx(rand(.86,.97)),rand(28,60));
+  else if(kind==='clear')ballistic(tx(rand(.88,.98)),rand(185,215));
   else if(kind==='drop')ballistic(tx(rand(.06,.24)),NT-rand(30,55));
   else{fast(tx(rand(.4,.75)),p.i?900:1050);M.flash=.12;M.shake=.4;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
   sh.last=p.i;
